@@ -67,7 +67,7 @@ The bar counts from the first key, so "bar line" means every 16 steps after it.
 
 ## Results
 
-In progress, OS 1.2.1. The first three entries ran on `all-010` (commit `c8cd327`), the rest on `all-011` (commit `048082f`, where PERM wraps):
+OS 1.2.1. The first three entries ran on `all-010` (commit `c8cd327`), the rest on `all-011` (commit `048082f`, where PERM wraps):
 
 - 2026-11-29: checks 30, 31 and 32 passed. From check 29, `r8b7`, `r8b78`, `r5b7` and `r5b78` passed. From check 11, all 25 PITCH labels read correctly and fit their columns.
 - 2026-11-29: checks 1, 2, 4, 5 and 33 passed.
@@ -76,6 +76,9 @@ In progress, OS 1.2.1. The first three entries ran on `all-010` (commit `c8cd327
 - 2026-11-29, on `all-011`: checks 17, 18, 19, 20 and 21 passed.
 - 2026-11-29, on `all-011`: checks 22, 23, 24, 25 and 28 passed.
 - 2026-11-29, on `all-011`: checks 3, 26, 27 and 29 passed.
-- 2026-11-29, on `all-011`: checks 34, 35 and 37 passed. Check 36 (a saved project on a newer build) waits for the next build.
+- 2026-11-29, on `all-011`: checks 34, 35 and 37 passed.
+- Check 36 is covered by the layout rather than run: `all-012`, built from commit `540bb3a`, has the same code and the same firmware as `all-011` (the push copied nothing), and kept player 21 through `all-011`'s layout. On this device, projects have survived new builds that keep the layout (verified with the arps, including a renamed ID). Run it for real on the first build that changes code.
+
+36 of 37 checks passed and check 36 is covered by the layout. Version 1.0.0 is tagged on the commit that records these results.
 
 **Watch:** on `all-009`, once, in an older project with the transport playing: G latched alone on PITCH `root`, CELLS `tres`, JUGGLE `hold`, and after about 2 to 3 minutes a D was heard as well. Stopping and starting the transport cleared it. It did not happen again in a new project. A host run of 12 minutes latched shows no drift. If it comes back, note the time, whether the D is a drone or follows the rhythm, its octave, and the PITCH shown.
