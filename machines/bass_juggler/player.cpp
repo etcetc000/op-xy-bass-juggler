@@ -282,9 +282,11 @@ inline void queue_note(State& s, u32 slot, u32 pitch, u32 velocity) {
 
 // ---- Rhythm: a bar of cells, each playing on its first step ----
 
-// The order PERM chooses, clamped to the set's orders. The control keeps its
-// own value, so a larger set chosen again finds it.
-inline u32 home_index(const Params& p) { return smaller(p.perm, kSetOrders[p.cells] - 1u); }
+// The order PERM chooses, counted round the set's orders: past the last it
+// wraps to the first, so every detent changes the order (PERM stores up to
+// 120 and the set may have 1). The control keeps its own value, so a larger
+// set chosen again finds it.
+inline u32 home_index(const Params& p) { return modulo(p.perm, kSetOrders[p.cells]); }
 
 // Fills a bar from one table entry: where its cells start and which are accented.
 inline void fill_bar(Bar& bar, u32 set, u32 index) {
@@ -661,7 +663,7 @@ inline void show_number(char* out, u32 value, const char* suffix) {
 
 // The header: page 1 RATE, CELLS, PERM, PITCH; page 2 JUGGLE, LATCH, GATE,
 // SLIDE. Short lowercase words, which fit the header's columns (see CLAUDE.md).
-// PERM shows the order it names in the current set (clamped), counted from 1.
+// PERM shows the order it names in the current set (wrapped), counted from 1.
 void display(const State& s, const Controls& c, Display& d) {
     static const char rates[kRates][6] = {"1/2t", "1/4", "1/4t", "1/8", "1/8t", "1/16", "1/16t", "1/32", "1/32t"};
     static const char cells[kCellSets][6] = {"4444", "5533", "tres", "7cel", "44332", "5432", "43322", "64321"};

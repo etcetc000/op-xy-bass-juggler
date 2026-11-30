@@ -32,7 +32,7 @@ The bar counts from the first key, so "bar line" means every 16 steps after it.
 
 10. **Page switching.** Press any encoder. Pass: the header switches pages, and all eight names and values read correctly.
 11. **Full range of every control.** Pass: one value per detent, and no value touches the next column. RATE `1/2t` to `1/32t`, CELLS `4444` to `64321`, PERM `1` to the set's count, PITCH `root` to `walk` (25 patterns; watch `r5b75`, `r5b78`, `r8b78`, `rtone` and `1881`), JUGGLE `hold` to `rnd4`, LATCH `off`/`on`, GATE `10%` to `100%`, SLIDE `0%` to `100%`.
-12. **PERM clamps and comes back.** CELLS `64321`, PERM `51`. Then CELLS `5533`. Pass: PERM shows `6`. CELLS `4444`: PERM shows `1`. CELLS `64321` again: PERM shows `51`.
+12. **PERM wraps and comes back.** CELLS `64321`, PERM `51`. Then CELLS `5533`. Pass: PERM shows `3`. CELLS `4444`: PERM shows `1`. CELLS `64321` again: PERM shows `51`. Then PERM `68` and CELLS `tres`: PERM shows `8`, and each click moves it by one (`7`, `9`), with no dead zone.
 13. **Screen.** Hold a key. Pass: white dots with dividers mark the cells at steps 0, 3, 6, 9, 12, 14 below the header, one tick moves across all 16 steps in order, and the text reads `1/15 hold`. The black covers hiding the other ticks are invisible.
 14. **Screen while juggling.** JUGGLE `gen1`. Pass: the text counts `1/15`, `2/15`, ... once per bar, and the blocks change at each bar line. Release the key: the text returns to `1/15 gen1`.
 15. **Saving.** Set all eight controls to unusual values, save, switch project and back. Pass: all eight return.
@@ -67,6 +67,10 @@ The bar counts from the first key, so "bar line" means every 16 steps after it.
 
 ## Results
 
-Not yet run.
+In progress on `all-010` (commit `c8cd327`), OS 1.2.1:
+
+- 2026-11-29: checks 30, 31 and 32 passed. From check 29, `r8b7`, `r8b78`, `r5b7` and `r5b78` passed. From check 11, all 25 PITCH labels read correctly and fit their columns.
+- 2026-11-29: checks 1, 2, 4, 5 and 33 passed.
+- 2026-11-29: checks 6, 7, 8, 9 and 10 passed. Check 6 ran in a new project with an empty sequence; with a chord sequenced on the track, its notes join the held keys when the transport plays, as expected.
 
 **Watch:** on `all-009`, once, in an older project with the transport playing: G latched alone on PITCH `root`, CELLS `tres`, JUGGLE `hold`, and after about 2 to 3 minutes a D was heard as well. Stopping and starting the transport cleared it. It did not happen again in a new project. A host run of 12 minutes latched shows no drift. If it comes back, note the time, whether the D is a drone or follows the rhythm, its octave, and the PITCH shown.

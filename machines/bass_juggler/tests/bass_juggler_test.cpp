@@ -171,11 +171,11 @@ static void changes_wait_for_the_bar_line() {
     require(h.state.bar.index == 0);  // still the bar that started
     h.step(1);
     require(h.state.bar.index == 1 && h.state.bar.set == kTres);
-    // CELLS too: the order PERM names, clamped to the new set's orders.
+    // CELLS too: the order PERM names, counted round the new set's orders.
     h.set(2, 50, machine::kPerms);  // PERM 51
     h.set(1, k5533, machine::kCellSets);
     h.step(16 * 60);
-    require(h.state.bar.set == k5533 && h.state.bar.index == 5);
+    require(h.state.bar.set == k5533 && h.state.bar.index == 2);  // 50 mod 6
     h.set(1, k64321, machine::kCellSets);
     h.step(16 * 60);
     require(h.state.bar.set == k64321 && h.state.bar.index == 50);  // PERM kept its value
@@ -538,13 +538,13 @@ static void turning_perm_goes_home() {
     // CELLS too: the new set's home, then juggling from it.
     h.set(1, k5533, machine::kCellSets);
     h.step(kBar);
-    require(h.state.bar.set == k5533 && h.state.bar.index == 5);  // PERM 10 clamped to 5533's 6
+    require(h.state.bar.set == k5533 && h.state.bar.index == 3);  // PERM 10 wraps to 5533's 4
     h.step(kBar);
-    require(h.state.bar.index == 0);
+    require(h.state.bar.index == 4);
     // Switching to HOLD returns home at the next bar line.
     h.set(4, kHold, machine::kJuggles);
     h.step(kBar);
-    require(h.state.bar.index == 5);
+    require(h.state.bar.index == 3);
 }
 
 static void new_phrase_starts_from_perm() {
@@ -806,7 +806,7 @@ static void definition_matches_the_code() {
             require(label.size() <= 5);
             Host h;
             defaults(h);
-            h.set(1, k64321, machine::kCellSets);  // PERM unclamped
+            h.set(1, k64321, machine::kCellSets);  // every PERM is its own order
             h.set(i, choice, counts[i]);
             std::string expected = lower(label);
             std::replace(expected.begin(), expected.end(), '-', '/');
@@ -820,16 +820,16 @@ static void definition_matches_the_code() {
     require(header_values(h) == std::vector<std::string>({"1/16", "tres", "1", "root", "hold", "off", "60%", "0%"}));
 }
 
-static void perm_clamps_and_comes_back() {
-    // PERM 51 in 64321; 5533 clamps it to 6 (its last order), and 64321 again
-    // finds 51: in the header and in the bar that plays.
+static void perm_wraps_and_comes_back() {
+    // PERM 51 in 64321; 5533 counts it round its 6 orders (51 is its 3rd), and
+    // 64321 again finds 51: in the header and in the bar that plays.
     Host h;
     defaults(h);
     h.set(1, k64321, machine::kCellSets);
     h.set(2, 50, machine::kPerms);
     require(header_values(h)[2] == "51");
     h.set(1, k5533, machine::kCellSets);
-    require(header_values(h)[2] == "6");
+    require(header_values(h)[2] == "3");
     h.set(1, k4444, machine::kCellSets);
     require(header_values(h)[2] == "1");
     h.press(48);
@@ -837,11 +837,18 @@ static void perm_clamps_and_comes_back() {
     require(h.state.bar.set == k4444 && h.state.bar.index == 0);
     h.set(1, k5533, machine::kCellSets);
     h.step(kBar);
-    require(h.state.bar.index == 5);
+    require(h.state.bar.index == 2);
     h.set(1, k64321, machine::kCellSets);
     h.step(kBar);
     require(h.state.bar.index == 50 && header_values(h)[2] == "51");
     require(machine::read_params(h.controls).perm == 50);  // the control kept its value throughout
+    // On TRES every detent moves: choice 14 shows 15 (the last order), 15 shows 1, 68 shows 9.
+    for (u32 perm : {13u, 14u, 15u, 67u, 68u, 119u}) {
+        Host g;
+        defaults(g);
+        g.set(2, perm, machine::kPerms);
+        require(header_values(g)[2] == std::to_string(perm % 15 + 1));
+    }
     // Every set's every PERM: the header and the bar agree.
     for (u32 set = 0; set < machine::kCellSetCount; ++set)
         for (u32 perm = 0; perm < machine::kPerms; perm += 7) {
@@ -851,7 +858,7 @@ static void perm_clamps_and_comes_back() {
             g.set(2, perm, machine::kPerms);
             g.press(48);
             g.step(kStart + 1);
-            const u32 index = std::min(perm, machine::kSetOrders[set] - 1u);
+            const u32 index = perm % machine::kSetOrders[set];
             require(g.state.bar.index == index && header_values(g)[2] == std::to_string(index + 1));
         }
 }
@@ -916,7 +923,7 @@ static void screen_shows_the_bar() {
     require(h.state.bar.index == 5);
     d = screen(h);
     require((d.lit & 0xffff) == starts_mask(kTres, 5) && std::string(d.text) == "6/15 gen2");
-    // Clamped PERM, and the largest numbers.
+    // Wrapped PERM (120 is 5533's 6th), and the largest numbers.
     h.set(1, k5533, machine::kCellSets);
     h.set(2, 119, machine::kPerms);
     h.release(48);
@@ -1088,7 +1095,7 @@ int main() {
     short_gate_keeps_the_overlap();
     slide_survives_key_changes();
     definition_matches_the_code();
-    perm_clamps_and_comes_back();
+    perm_wraps_and_comes_back();
     controls_change_safely_mid_bar();
     screen_shows_the_bar();
     latch_keeps_playing();

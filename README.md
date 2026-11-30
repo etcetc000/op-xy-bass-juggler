@@ -23,7 +23,7 @@ Press any encoder to switch pages.
 
 Defaults: 1/16, tres, 1, root, hold, off, 60%, 0%.
 
-- **PERM** runs from 1 to 120, but stops at the current set's count. Turning past it has no effect, and the stored value returns when a larger set is chosen again.
+- **PERM** runs from 1 to 120 and counts round the current set: past the set's last order it starts again at 1, so every click changes the order. On `tres` (15 orders), 15 is the last order, 16 is order 1 again and 68 is order 8. The stored value returns when a larger set is chosen again.
 - **GATE** is a share of the cell, not of the step: a 4-step cell at 50% holds for 2 steps.
 - Notes outside MIDI's range fold back by octaves.
 
@@ -95,7 +95,7 @@ With LATCH on, the bass keeps playing after you let go of the keys. The first ke
 
 At most seven keys stay latched, so the OP-XY always has room for the next chord's first key: when all eight are held, the first one released is let go as usual.
 
-This relies on the OP-XY keeping a key's notes after the player declines to release it, which the SDK does not promise. It is being tried on the device.
+This relies on the OP-XY keeping a key's notes after the player declines to release it, which the SDK does not promise. It works on OS 1.2.1.
 
 ## SLIDE
 
